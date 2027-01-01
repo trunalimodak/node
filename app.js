@@ -6,7 +6,7 @@ const count=1
 
 app.get('/', (req, res) => {
   count = count++;
-  console.log("count", count);
+  console.log("visit count", count);
     res.send('Hello! Node.js CI/CD deployment successful');
 });
 
