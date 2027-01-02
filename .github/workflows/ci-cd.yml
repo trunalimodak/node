@@ -6,7 +6,13 @@ on:
     branches:
       - main
 
+  pull_request:
+    branches:
+      - main
+
 jobs:
+
+  # CI Stage
   build-and-test:
     runs-on: ubuntu-latest
 
@@ -27,3 +33,43 @@ jobs:
 
       - name: Build Application
         run: npm run build --if-present
+
+  # CD Stage
+  deploy-to-ec2:
+    needs: build-and-test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Copy Files to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "."
+          target: "/home/ec2-user/node"
+          overwrite: true
+          rm: false
+          exclude: ".git,.github,node_modules,.env"
+
+      - name: Deploy Application
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /home/ec2-user/node
+            npm ci
+
+            if pm2 describe node-app >/dev/null 2>&1; then
+              pm2 restart node-app --update-env
+            else
+              pm2 start npm --name node-app -- start
+            fi
+
+            pm2 save
