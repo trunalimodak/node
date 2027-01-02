@@ -44,17 +44,19 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      # Copy Files to EC2
       - name: Copy Files to EC2
-  uses: appleboy/scp-action@v1
-  with:
-    host: ${{ secrets.EC2_HOST }}
-    username: ${{ secrets.EC2_USER }}
-    key: ${{ secrets.EC2_SSH_KEY }}
-    source: "app.js,package.json,package-lock.json"
-    target: "/home/ec2-user/node"
-    overwrite: true
-    rm: false
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "app.js,package.json,package-lock.json"
+          target: "/home/ec2-user/node"
+          overwrite: true
+          rm: false
 
+      # Deploy Application
       - name: Deploy Application
         uses: appleboy/ssh-action@v1.2.0
         with:
