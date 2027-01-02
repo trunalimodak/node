@@ -2,7 +2,7 @@ const express = require('express');
 
 const app = express();
 
-const count=1
+let const count=1
 
 app.get('/', (req, res) => {
   count = count++;
