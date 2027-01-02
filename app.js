@@ -8,7 +8,7 @@ app.get('/', (req, res) => {
     count++;
     console.log("visit count", count);
 
-    res.send('Hello! Node.js CI/CD deployment successful');
+    res.send(`Hello! Node.js CI/CD deployment successful.\nvisitor count:${count}`);
 });
 
 app.listen(3000, () => {
